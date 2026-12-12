@@ -46,7 +46,8 @@ jobs:
         run: npx expo export --platform ios --platform android --output-dir ../../dist-export
       - name: No secrets in the bundles
         run: |
-          if grep -rEl "sb_secret_|service_role\"?:|SUPABASE_SERVICE_ROLE" dist-export; then
+          # A real secret key, or a JWT whose payload carries the service role.
+          if grep -rEal "sb_secret_[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*c2VydmljZV9yb2xl" dist-export; then
             echo "A secret-looking value was found in the app bundle." >&2
             exit 1
           fi
@@ -74,3 +75,10 @@ jobs:
         run: scripts/gen-types.sh
       - name: Fail if the committed types differ
         run: git diff --exit-code -- packages/contracts/src/generated/database.types.ts
+      - name: Keep the regenerated file for review
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: database-types
+          path: packages/contracts/src/generated/database.types.ts
+          retention-days: 14

@@ -25,6 +25,9 @@ const VARIANT = {
   production: { suffix: "", name: "CareRoster Worker", scheme: "careroster-worker" },
 }[APP_ENV];
 
+// Expo project (EAS). Not secret: it identifies the project, it grants nothing.
+const EAS_PROJECT_ID = "8ff7c5b5-7768-4619-9cda-02a1b6312ab1";
+
 // Placeholder prefix until the app IDs are confirmed (fixed once uploaded to the stores).
 const ID = `au.careroster.worker${VARIANT.suffix}`;
 
@@ -32,6 +35,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: VARIANT.name,
   slug: "careroster-worker",
+  owner: "weshapeitglobal",
   version: "1.0.1",
   orientation: "portrait",
   icon: "./assets/icon.png",
@@ -84,5 +88,5 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ["@sentry/react-native/expo", { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT }],
   ],
   experiments: { typedRoutes: true },
-  extra: { appEnv: APP_ENV, eas: { projectId: process.env.EAS_PROJECT_ID } },
+  extra: { appEnv: APP_ENV, eas: { projectId: EAS_PROJECT_ID } },
 });

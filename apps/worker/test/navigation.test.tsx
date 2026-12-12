@@ -16,7 +16,7 @@ const signedIn = (permissions: string[]) =>
   });
 
 beforeEach(() => kv.__store.clear());
-jest.setTimeout(20000);
+
 
 describe("navigation", () => {
   it("sends a signed-out person to sign-in, whatever link they open", async () => {

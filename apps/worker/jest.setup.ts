@@ -1,4 +1,10 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+import { configure } from "@testing-library/react-native";
+
+// waitFor/findBy wait up to 10 s (default 1 s). The first render of the whole
+// router compiles every screen, which is slower on Windows and cold caches.
+configure({ asyncUtilTimeout: 10000 });
+jest.setTimeout(30000);
 // In-memory stand-ins for native modules. Nothing here talks to a server.
 
 jest.mock("expo-secure-store", () => {

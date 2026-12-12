@@ -27,13 +27,16 @@ docs                   architecture, environments, contracts, design system, sec
 ```bash
 nvm use                       # Node 22
 npm install
-npm run build:contracts
+npm run typecheck && npm run lint && npm test     # builds the contracts package first
 cp apps/worker/.env.example apps/worker/.env.local   # local or staging values only
 cd apps/worker && npx expo start --dev-client
 ```
 The app needs a development build (it uses native modules: SecureStore,
 SQLite, passkeys). Build one with EAS: `npx eas-cli build --profile development`.
 Expo Go won't run it.
+
+The npm scripts work in Windows Command Prompt, PowerShell, macOS and Linux.
+The `scripts/*.sh` helpers need bash: on Windows, run them from Git Bash or WSL.
 
 Local backend (needs Docker):
 ```bash
@@ -44,9 +47,9 @@ npx supabase start
 ## Scripts (from the repository root)
 | Command | What it does |
 |---|---|
-| `npm run typecheck` | TypeScript in every workspace |
+| `npm run typecheck` | Builds contracts, then TypeScript in every workspace |
 | `npm run lint` | ESLint (Expo rules, no console, no secrets) |
-| `npm test` | Contracts (Vitest) and app (Jest) tests |
+| `npm test` | Builds contracts, then contracts (Vitest) and app (Jest) tests |
 | `npm run build:contracts` | Builds `@careroster/contracts` |
 | `scripts/gen-types.sh` | Regenerates database types from the local stack |
 

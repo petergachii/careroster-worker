@@ -9,10 +9,12 @@
     "node": ">=22"
   },
   "scripts": {
+    "build:contracts": "npm run build -w @careroster/contracts",
+    "pretypecheck": "npm run build:contracts",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
-    "build:contracts": "npm run build -w @careroster/contracts"
+    "pretest": "npm run build:contracts",
+    "test": "npm run test --workspaces --if-present"
   },
   "overrides": {
     "react": "19.3.0",

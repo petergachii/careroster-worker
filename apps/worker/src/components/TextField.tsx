@@ -5,7 +5,7 @@ import { AppText } from "./AppText";
 
 export type TextFieldProps = TextInputProps & { label: string; error?: string; hint?: string };
 
-export function TextField({ label, error, hint, style, ...rest }: TextFieldProps) {
+export function TextField({ label, error, hint, style, onFocus, onBlur, ...rest }: TextFieldProps) {
   const t = useTheme();
   const [focused, setFocused] = useState(false);
   const borderColor = error ? t.colors.danger : focused ? t.colors.focus : t.colors.inputBorder;
@@ -18,13 +18,14 @@ export function TextField({ label, error, hint, style, ...rest }: TextFieldProps
         aria-invalid={!!error}
         maxFontSizeMultiplier={MAX_FONT_SCALE}
         placeholderTextColor={t.colors.textMuted}
+        {...rest}
         onFocus={(e) => {
           setFocused(true);
-          rest.onFocus?.(e);
+          onFocus?.(e);
         }}
         onBlur={(e) => {
           setFocused(false);
-          rest.onBlur?.(e);
+          onBlur?.(e);
         }}
         style={[
           t.typography.body,
@@ -39,7 +40,6 @@ export function TextField({ label, error, hint, style, ...rest }: TextFieldProps
           },
           style,
         ]}
-        {...rest}
       />
       {error ? (
         <AppText variant="small" tone="danger" accessibilityLiveRegion="polite" accessibilityRole="alert">

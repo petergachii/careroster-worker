@@ -1,0 +1,37 @@
+name: EAS build
+
+# Manual only. Builds run on Expo's servers with the profile's own EAS
+# environment variables; production builds are never started from here.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Build profile
+        required: true
+        type: choice
+        options: [development, preview]
+      platform:
+        description: Platform
+        required: true
+        type: choice
+        options: [all, ios, android]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci && npm run build:contracts
+      - name: Start EAS build
+        working-directory: apps/worker
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@28 build --profile "${{ inputs.profile }}" --platform "${{ inputs.platform }}" --non-interactive --no-wait

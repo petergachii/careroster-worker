@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+# Least privilege: CI only reads the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, lint, test, audit, bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      EXPO_NO_TELEMETRY: "1"
+      # Placeholders only: CI never contacts a hosted Supabase project.
+      EXPO_PUBLIC_APP_ENV: development
+      EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder_000
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Dependency audit (fails on high or critical)
+        run: npm audit --audit-level=high
+      - name: Build contracts package
+        run: npm run build:contracts
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit and component tests
+        run: npm test
+      - name: Bundle for iOS and Android (build validation)
+        working-directory: apps/worker
+        run: npx expo export --platform ios --platform android --output-dir ../../dist-export
+      - name: No secrets in the bundles
+        run: |
+          if grep -rEl "sb_secret_|service_role\"?:|SUPABASE_SERVICE_ROLE" dist-export; then
+            echo "A secret-looking value was found in the app bundle." >&2
+            exit 1
+          fi
+
+  contracts-drift:
+    name: Contracts match the careroster migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: petergachii/careroster
+          path: careroster
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase with the careroster migrations
+        run: |
+          CAREROSTER_DIR=careroster scripts/sync-migrations.sh
+          npx supabase start --exclude studio,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor
+      - name: Regenerate database types
+        run: scripts/gen-types.sh
+      - name: Fail if the committed types differ
+        run: git diff --exit-code -- packages/contracts/src/generated/database.types.ts

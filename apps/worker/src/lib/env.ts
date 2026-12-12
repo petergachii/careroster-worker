@@ -31,7 +31,7 @@ const schema = z
 export type AppEnv = z.infer<typeof schema>;
 
 export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
-  return schema.parse({
+  const result = schema.safeParse({
     appEnv: raw.EXPO_PUBLIC_APP_ENV ?? "development",
     supabaseUrl: raw.EXPO_PUBLIC_SUPABASE_URL,
     supabasePublishableKey: raw.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -39,6 +39,22 @@ export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
     passkeyRpId: raw.EXPO_PUBLIC_PASSKEY_RP_ID || undefined,
     webUrl: raw.EXPO_PUBLIC_WEB_URL ?? "https://careroster-black.vercel.app",
   });
+  if (result.success) return result.data;
+  const names: Record<string, string> = {
+    supabaseUrl: "EXPO_PUBLIC_SUPABASE_URL",
+    supabasePublishableKey: "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    appEnv: "EXPO_PUBLIC_APP_ENV",
+    webUrl: "EXPO_PUBLIC_WEB_URL",
+  };
+  const problems = result.error.issues.map((i) => {
+    const key = String(i.path[0] ?? "");
+    return names[key] ? `${names[key]} is missing or invalid` : i.message;
+  });
+  throw new Error(
+    `CareRoster configuration problem: ${problems.join("; ")}. ` +
+      "For a development build, run `eas env:pull --environment development` in apps/worker " +
+      "(or copy .env.example to .env.local and fill it in), then restart `npx expo start --dev-client --clear`.",
+  );
 }
 
 export const env: AppEnv = parseEnv({

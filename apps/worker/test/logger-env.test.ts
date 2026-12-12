@@ -31,3 +31,9 @@ describe("environment guards", () => {
     expect(e.passkeyRpId).toBeUndefined();
   });
 });
+
+describe("missing configuration", () => {
+  it("names the missing variables and how to fix it", () => {
+    expect(() => parseEnv({ EXPO_PUBLIC_APP_ENV: "development" })).toThrow(/EXPO_PUBLIC_SUPABASE_URL is missing.*eas env:pull/);
+  });
+});

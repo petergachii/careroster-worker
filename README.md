@@ -28,8 +28,8 @@ docs                   architecture, environments, contracts, design system, sec
 nvm use                       # Node 22
 npm install
 npm run typecheck && npm run lint && npm test     # builds the contracts package first
-cp apps/worker/.env.example apps/worker/.env.local   # local or staging values only
-cd apps/worker && npx expo start --dev-client
+cd apps/worker && eas env:pull --environment development   # writes .env.local (staging values); never production
+npx expo start --dev-client
 ```
 The app needs a development build (it uses native modules: SecureStore,
 SQLite, passkeys). Build one with EAS: `npx eas-cli build --profile development`.

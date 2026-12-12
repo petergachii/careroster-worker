@@ -5,7 +5,7 @@ import { AppText } from "./AppText";
 /** Non-production builds say so on every screen, so test data is never mistaken for real data. */
 export function EnvironmentBanner() {
   if (env.appEnv === "production") return null;
-  const label = env.appEnv === "development" ? "Development build · local data" : "Staging build · test data only";
+  const label = env.appEnv === "development" ? "Development build · test data only" : "Staging build · test data only";
   return (
     <View
       accessibilityRole="text"

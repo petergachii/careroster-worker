@@ -7,7 +7,7 @@
 | `EXPO_PUBLIC_APP_ENV` | `development` | `staging` | `production` |
 | App ID | `au.careroster.worker.dev` | `au.careroster.worker.preview` | `au.careroster.worker` |
 | Deep-link scheme | `careroster-worker-dev` | `careroster-worker-preview` | `careroster-worker` |
-| Banner | Purple "Development build" | Orange "Staging build" | none |
+| Banner | Purple "Development build · test data only" | Orange "Staging build" | none |
 
 App IDs use a placeholder `au.careroster` prefix until confirmed; they can't change after the first store upload.
 

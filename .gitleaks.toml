@@ -1,0 +1,17 @@
+# Gitleaks configuration: the default rules, plus the fake values that tests
+# and CI use on purpose. Each entry is an exact, made-up string; nothing here
+# is or was a real credential. Never add a pattern that could match a real key.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test and CI placeholders"
+regexTarget = "secret"
+regexes = [
+  '''^sb_publishable_ci_placeholder_000$''',
+  '''^sb_publishable_test_key_000000$''',
+  '''^pkce_abcdef1234567890$''',
+  '''^abcdef1234567890$''',
+  '''^abcdef123456$''',
+  '''^AbCdEf0123456789_-xyz$''',
+]

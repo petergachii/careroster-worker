@@ -60,6 +60,8 @@ export type Database = {
           id: string;
           kind: Database["public"]["Enums"]["attendance_exception_kind"];
           organisation_id: string;
+          override_approved_at: string | null;
+          override_approved_by: string | null;
           reason: string;
           recorded_at: string;
           recorded_by: string | null;
@@ -76,6 +78,8 @@ export type Database = {
           id?: string;
           kind: Database["public"]["Enums"]["attendance_exception_kind"];
           organisation_id: string;
+          override_approved_at?: string | null;
+          override_approved_by?: string | null;
           reason: string;
           recorded_at?: string;
           recorded_by?: string | null;
@@ -91,6 +95,8 @@ export type Database = {
           id?: string;
           kind?: Database["public"]["Enums"]["attendance_exception_kind"];
           organisation_id?: string;
+          override_approved_at?: string | null;
+          override_approved_by?: string | null;
           reason?: string;
           recorded_at?: string;
           recorded_by?: string | null;
@@ -1658,6 +1664,7 @@ export type Database = {
           plan_limits: NonNullable<Json>;
           postcode: string;
           primary_admin_id: string | null;
+          require_note_before_clock_out: boolean;
           settings: NonNullable<Json>;
           state: string;
           suburb: string;
@@ -1685,6 +1692,7 @@ export type Database = {
           plan_limits?: NonNullable<Json>;
           postcode: string;
           primary_admin_id?: string | null;
+          require_note_before_clock_out?: boolean;
           settings?: NonNullable<Json>;
           state: string;
           suburb: string;
@@ -1711,6 +1719,7 @@ export type Database = {
           plan_limits?: NonNullable<Json>;
           postcode?: string;
           primary_admin_id?: string | null;
+          require_note_before_clock_out?: boolean;
           settings?: NonNullable<Json>;
           state?: string;
           suburb?: string;
@@ -3239,6 +3248,10 @@ export type Database = {
         Args: { p_content: Json; p_note: string; p_reason: string };
         Returns: undefined;
       };
+      approve_clock_out_note_exception: {
+        Args: { p_exception: string; p_note: string };
+        Returns: undefined;
+      };
       approve_progress_note: {
         Args: { p_comment?: string; p_note: string };
         Returns: undefined;
@@ -3532,6 +3545,10 @@ export type Database = {
           system_key: string;
         }[];
       };
+      my_clock_out_requirements: {
+        Args: { p_assignment: string };
+        Returns: Json;
+      };
       my_invitations: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -3757,6 +3774,10 @@ export type Database = {
         Args: { p_confirm_name: string; p_employee: string; p_reason: string };
         Returns: Json;
       };
+      request_clock_out_note_exception: {
+        Args: { p_assignment: string; p_reason: string };
+        Returns: string;
+      };
       reschedule_shift: {
         Args: {
           p_local_end: string;
@@ -3826,6 +3847,10 @@ export type Database = {
       save_staffing_requirement: { Args: { p: Json }; Returns: string };
       set_attendance_location: {
         Args: { p_enabled: boolean; p_org: string };
+        Returns: undefined;
+      };
+      set_clock_out_note_required: {
+        Args: { p_org: string; p_required: boolean };
         Returns: undefined;
       };
       set_invitation_scope: {
@@ -3924,7 +3949,8 @@ export type Database = {
         | "participant_cancellation"
         | "worker_cancellation"
         | "interrupted_shift"
-        | "emergency_termination";
+        | "emergency_termination"
+        | "missing_progress_note";
       attendance_method: "worker_app" | "manager_entry";
       certification_kind:
         "first_aid" | "cpr" | "manual_handling" | "medication" | "training" | "other";
@@ -4158,6 +4184,7 @@ export const Constants = {
         "worker_cancellation",
         "interrupted_shift",
         "emergency_termination",
+        "missing_progress_note",
       ],
       attendance_method: ["worker_app", "manager_entry"],
       certification_kind: [

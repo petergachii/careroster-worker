@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  ATTENDANCE_RULES,
+  CHECKLIST_EXPLAIN_STATUSES,
+  CHECKLIST_STATUSES,
+  WORKER_EXCEPTION_KINDS,
+  attendanceRefusal,
+  clockOutRequirementsSchema,
+  locationSchema,
+  reasonSchema,
   ASSIGNMENT_STATUSES,
   CONTRACTS_VERSION,
   Constants,
@@ -110,5 +118,42 @@ describe("access and security schemas", () => {
     expect(assuranceError({ code: "PASSKEY_REQUIRED" })).toBe("PASSKEY_REQUIRED");
     expect(assuranceError({ code: "42501" })).toBeNull();
     expect(assuranceError(null)).toBeNull();
+  });
+});
+
+describe("attendance contract (Phase 2)", () => {
+  it("maps the database's coded refusals and ignores everything else", () => {
+    expect(attendanceRefusal({ message: "LATE_REASON_REQUIRED", details: "17" })).toEqual({ kind: "late_reason", minutes: 17 });
+    expect(attendanceRefusal({ message: "EARLY_REASON_REQUIRED", details: "42" })).toEqual({ kind: "early_reason", minutes: 42 });
+    const a = "11111111-1111-4111-8111-111111111111";
+    const b = "22222222-2222-4222-8222-222222222222";
+    expect(attendanceRefusal({ message: "NOTE_REQUIRED", details: `${a},${b}` })).toEqual({ kind: "note_required", participantIds: [a, b] });
+    expect(attendanceRefusal({ message: "NOTE_REQUIRED", details: null })).toEqual({ kind: "note_required", participantIds: [] });
+    expect(attendanceRefusal({ message: "Clock in before clocking out" })).toBeNull();
+    expect(attendanceRefusal(null)).toBeNull();
+  });
+
+  it("validates my_clock_out_requirements()", () => {
+    const ok = { note_required: true, missing_participant_ids: ["11111111-1111-4111-8111-111111111111"], exception: "pending", can_clock_out: false };
+    expect(clockOutRequirementsSchema.parse(ok)).toEqual(ok);
+    expect(clockOutRequirementsSchema.safeParse({ ...ok, exception: "maybe" }).success).toBe(false);
+    expect(clockOutRequirementsSchema.safeParse({ ...ok, missing_participant_ids: ["nope"] }).success).toBe(false);
+  });
+
+  it("matches the database for exception kinds, checklist statuses and reasons", () => {
+    for (const k of WORKER_EXCEPTION_KINDS) expect(Constants.public.Enums.attendance_exception_kind).toContain(k);
+    expect(Constants.public.Enums.attendance_exception_kind).toContain("missing_progress_note");
+    for (const s of CHECKLIST_EXPLAIN_STATUSES) expect(CHECKLIST_STATUSES).toContain(s);
+    expect(reasonSchema.safeParse("  ab ").success).toBe(false);
+    expect(reasonSchema.safeParse("Bus late").success).toBe(true);
+    expect(locationSchema.safeParse({ lat: 91, lng: 0 }).success).toBe(false);
+    expect(ATTENDANCE_RULES).toMatchObject({ clockInOpensMinutes: 60, lateGraceMinutes: 10, earlyGraceMinutes: 10 });
+  });
+
+  it("allows the worker the clock-out note functions but not the coordinator's approval", () => {
+    expect(isWorkerRpc("my_clock_out_requirements")).toBe(true);
+    expect(isWorkerRpc("request_clock_out_note_exception")).toBe(true);
+    expect(isWorkerRpc("approve_clock_out_note_exception")).toBe(false);
+    expect(isWorkerRpc("set_clock_out_note_required")).toBe(false);
   });
 });

@@ -36,7 +36,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: VARIANT.name,
   slug: "careroster-worker",
   owner: "weshapeitglobal",
-  version: "1.0.1",
+  version: "1.0.2",
   orientation: "portrait",
   icon: "./assets/icon.png",
   scheme: VARIANT.scheme,
@@ -62,7 +62,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: "./assets/android-icon-monochrome.png",
     },
     allowBackup: false,
-    blockedPermissions: ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"],
+    blockedPermissions: ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.ACCESS_BACKGROUND_LOCATION"],
     intentFilters: RP_ID
       ? [
           {
@@ -84,6 +84,20 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-sqlite",
     "expo-font",
     "expo-web-browser",
+    // One location reading at clock-in/out, only when the organisation allows it
+    // and the worker ticks the box. Never in the background.
+    [
+      "expo-location",
+      {
+        locationWhenInUsePermission:
+          "If your organisation asks for it, CareRoster records your location once when you clock in or out — only when you choose to share it. It never tracks you.",
+        locationAlwaysAndWhenInUsePermission: false,
+        locationAlwaysPermission: false,
+        isIosBackgroundLocationEnabled: false,
+        isAndroidBackgroundLocationEnabled: false,
+        isAndroidForegroundServiceEnabled: false,
+      },
+    ],
     ["expo-splash-screen", { image: "./assets/splash-icon.png", imageWidth: 160, backgroundColor: "#FCFCF9", dark: { backgroundColor: "#081114" } }],
     ["@sentry/react-native/expo", { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT }],
   ],

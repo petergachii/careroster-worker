@@ -22,6 +22,8 @@ export const WORKER_RPCS = [
   "respond_to_shift_offer",
   "clock_in",
   "clock_out",
+  "my_clock_out_requirements",
+  "request_clock_out_note_exception",
   "record_attendance_exception",
   "start_shift_checklists",
   "save_checklist_response",

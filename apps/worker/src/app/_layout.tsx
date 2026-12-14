@@ -53,6 +53,8 @@ function RootNavigator() {
         <Stack.Protected guard={state.status === "ready"}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="shift" />
+          <Stack.Screen name="participant" />
           <Stack.Screen name="dev" />
         </Stack.Protected>
         <Stack.Protected guard={signedIn}>

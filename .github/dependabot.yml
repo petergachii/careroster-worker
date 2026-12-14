@@ -13,6 +13,14 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Pinned to the Expo SDK: upgraded together with `npx expo install --fix`, never one by one.
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native"
+      - dependency-name: "expo"
+      - dependency-name: "expo-*"
+      - dependency-name: "@expo/*"
+      - dependency-name: "react-native-*"
   - package-ecosystem: github-actions
     directory: /
     schedule:

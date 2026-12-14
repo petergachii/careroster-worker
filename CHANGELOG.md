@@ -14,7 +14,7 @@ the next number (1.0.1, 1.0.2 … 1.0.9, then 1.1.0).
 - **Report a problem** (participant cancelled, interrupted, emergency, can't do the shift) — notifies the coordinator.
 - **Home** shows the real next or current shift and how many offers are waiting.
 - Contracts 0.2.0: regenerated types (web migrations 0045–0046), `ATTENDANCE_RULES`, `attendanceRefusal`, `clockOutRequirementsSchema`, worker exception kinds, two new worker RPCs.
-- CI: the contracts drift check now uses the careroster ref in `.careroster-ref` (the branch with 0045–0046 until it's merged; then set it back to `main`). Dependabot no longer proposes React, React Native or Expo package bumps on their own.
+- CI: the contracts drift check uses the careroster ref named in `.careroster-ref` (`main`; a branch only while its migrations are unmerged). Dependabot no longer proposes React, React Native or Expo package bumps on their own.
 - Needs a **new development build** (`expo-location` is a native module).
 
 ## 1.0.1 — Phase 1 foundation (12 Dec 2026, not released)
